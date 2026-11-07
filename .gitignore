@@ -1,0 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# node
+node_modules/
+dist/
+.vite/
+
+# runtime data
+*.db
+*.sqlite
+uploads/
+.data/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# local SQLite database rebuilt at every boot
+backend/udyam.db*
+
+# local launch config for the desktop app preview
+.claude/launch.json
+*.tsbuildinfo
+
+# demo staff passwords generated at server start
+backend/.demo-staff-credentials.txt

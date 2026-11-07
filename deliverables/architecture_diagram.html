@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Project Udyam Digital - Solution Architecture</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+    p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .btn-bar {
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #b91c1c;
+    }
+    .btn-secondary {
+      background: #334155;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+    .diagram-card {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+      max-width: 98vw;
+      overflow-x: auto;
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Project Udyam Digital · Solution Architecture Diagram</h1>
+    <p>Airtel SYNC 2026 | Enterprise Track A | Slide 7 Architecture Asset</p>
+    <div class="btn-bar">
+      <button onclick="downloadSVG()">Download High-Res SVG for PowerPoint</button>
+      <button class="btn-secondary" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="diagram-card" id="diagramCard">
+    <div class="mermaid" id="mermaidContainer">
+flowchart TB
+    classDef client fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,color:#991B1B;
+    classDef gateway fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#0F172A;
+    classDef engine fill:#EFF6FF,stroke:#2563EB,stroke-width:2px,color:#1E40AF;
+    classDef data fill:#F0FDF4,stroke:#16A34A,stroke-width:2px,color:#166534;
+    classDef security fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#92400E;
+
+    subgraph T1["TIER 1: CLIENT & DIGITAL TOUCHPOINTS (Untrusted Browser Runtime)"]
+        direction LR
+        PWA["React 18 PWA (Vite + TS)<br/>• Mobile-First Responsive UI<br/>• &lt; 120 KB Gzip Bundle"]:::client
+        SPEECH["Web Speech API<br/>• Indic Voice Input (HI/EN)<br/>• Zero Audio Server Egress"]:::client
+        CONSENT["1-Click DPDP Consent<br/>• Granular P1–P5 Purposive Toggles<br/>• Client-Side Hash Generation"]:::client
+        TRACKER["Real-Time Tracker UI<br/>• Line-Item Milestones<br/>• SLA & Indicative ETAs"]:::client
+    end
+
+    subgraph T2["TIER 2: API GATEWAY & ZERO-TRUST SECURITY MIDDLEWARE (FastAPI Async Core)"]
+        direction TB
+        GW["FastAPI Async API Gateway<br/>• Session State Store (24h / 30d with P4)<br/>• Strict Origin & CSRF Checks | Idempotency Keys"]:::gateway
+        PG["Bi-Directional Privacy Gate & Server-Side PII Redactor<br/>• Regex/NER Masking: Scrub GSTIN, PAN, Phone, Aadhaar Before LLM<br/>• Token Allowlist Vocabulary: If &gt; 50% Masked ──► Auto-Trigger Scripted Mode"]:::security
+        GW --> PG
+    end
+
+    subgraph T3["TIER 3: DECOUPLED BUSINESS LOGIC & ENGINES (Domain Isolation Layer)"]
+        direction LR
+        subgraph ORCH["Conversational Orchestrator"]
+            direction TB
+            LLM1["Primary: Gemini 2.5 Flash-Lite<br/>(Structured Slot Parsing)"]:::engine
+            LLM2["Fallback: Gemini 2.5 Flash<br/>(Nuanced Intent Reasoning)"]:::engine
+            SCRIPT["Failover: Scripted Indic Engine<br/>(100% Deterministic Rule-Based)"]:::engine
+            LLM1 -- 429/Timeout --> LLM2 -- Outage --> SCRIPT
+        end
+
+        subgraph RULES["Catalogue & Pricing Engine"]
+            direction TB
+            P_RULES["Deterministic Rule Matrix (P01–P25)<br/>• City Tier Eligibility & Min. Staff Locks<br/>• Dependency & Add-on Validators"]:::engine
+            BAND_CALC["Band & Discount Calculator<br/>• 12M vs 24M Contract Pricing<br/>• Itemized 18% GST Calculation Engine"]:::engine
+            P_RULES --> BAND_CALC
+        end
+
+        subgraph KYC["Smart In-Memory KYC Engine"]
+            direction TB
+            OCR["In-Memory RapidOCR Pool<br/>• PyMuPDF + cv2 (Zero Disk Writes)<br/>• Red Watermark Suppression (120–130° Hue)"]:::engine
+            CHECKS["Defensive Validation Gates<br/>• Laplacian Blur Variance Check (&lt; 50 Rejects)<br/>• Luhn Mod-36 Checksum Repair for IDs<br/>• 90-Day Utility Freshness Gate"]:::engine
+            OCR --> CHECKS
+        end
+
+        subgraph ML["Back-Office ML Router"]
+            direction TB
+            ROUTER["Propensity Scoring Model<br/>• Scikit-Learn Logistic Regression (0.7078 AUC)<br/>• Priority Ranking: Score = p(act) × MRR"]:::engine
+            ATTRIB["Partner Attribution Engine<br/>• 10% First-Year Recurring MRR Credit<br/>• 24-Hour SLA Auto-Escalation Worker"]:::engine
+            ROUTER --> ATTRIB
+        end
+    end
+
+    subgraph T4["TIER 4: IN-COUNTRY DATA & REGISTRY TIER (100% Sovereign Data Localization)"]
+        direction LR
+        DB[("Relational Database Store<br/>• SQLite (Demo) / PostgreSQL 16 (Prod)<br/>• Argon2id Auth + Fernet Encryption")]:::data
+        REG[("In-Memory Mock Registries<br/>• 3,534 GSTIN Mock Registry (Status/State)<br/>• 2,723 Udyam Verification Registry<br/>• National Pincode Feasibility DB")]:::data
+        AUDIT[("DPDP Immutable Audit Ledger<br/>• SHA-256 Consent Signatures<br/>• Immediate Raw Image Purge Memory Bus<br/>• Exportable 'My Data' Portability Manifest")]:::data
+    end
+
+    PWA & SPEECH & CONSENT & TRACKER ==>|"HTTPS (TLS 1.3) / JSON"| GW
+    PG -->|"Gated Enums & Scrubbed Intents Only"| ORCH
+    ORCH -->|"Normalized Discovery Slots"| RULES
+    GW -->|"Multipart In-Memory Stream (≤ 2000px)"| KYC
+    GW -->|"Dropped Lead Profile & Consent"| ML
+
+    RULES -->|"Lock Validated Quote"| DB
+    RULES -.->|"Pricing Guard (LLM Never Quotes)"| ORCH
+    KYC -->|"Entity Lookup (GSTIN / State / Status)"| REG
+    KYC -->|"Audit Hashes Only (Images Purged)"| AUDIT
+    ML -->|"Persist Scored Partner Queue"| DB
+    GW -->|"Purpose-Bound State Sync"| DB
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      flowchart: {
+        curve: 'basis',
+        useMaxWidth: false
+      }
+    });
+
+    function downloadSVG() {
+      const svg = document.querySelector("#mermaidContainer svg");
+      if (!svg) {
+        alert("SVG not rendered yet!");
+        return;
+      }
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = svgUrl;
+      downloadLink.download = "Udyam_Digital_Solution_Architecture.svg";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+  </script>
+</body>
+</html>
